@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { readFile, readdir, stat, writeFile } from "node:fs/promises";
-import { extname, join, relative, resolve } from "node:path";
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import process from "node:process";
-import { analyzeCorpusCollection } from "../dist/collision-analysis.js";
+import { aggregateCorpusAnalyses, analyzeCorpus } from "../dist/collision-analysis.js";
 
 const TEXT_EXTENSIONS = new Set([
   ".txt",
@@ -18,7 +18,7 @@ const TEXT_EXTENSIONS = new Set([
 
 function usage() {
   process.stdout.write(
-    "Usage: npm run analyze:collisions -- <file-or-directory> [--json <report.json>]\n" +
+    "Usage: pnpm analyze:collisions -- <file-or-directory> [--json <report.json>]\n" +
       "Directories are scanned recursively for common text-file extensions.",
   );
   process.exit(2);
@@ -100,6 +100,7 @@ function markdownReport(result) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args[0] === "--") args.shift();
   if (args.length === 0 || args[0]?.startsWith("--")) usage();
 
   const inputPath = resolve(args[0]);
@@ -118,16 +119,30 @@ async function main() {
     throw new Error("No supported text files found in the input directory");
   }
 
-  const documents = await Promise.all(
-    files.map(async (path) => ({
-      label: relative(process.cwd(), path) || path,
-      text: await readFile(path, "utf8"),
-    })),
-  );
-  const result = analyzeCorpusCollection(documents);
-  process.stdout.write(markdownReport(result));
+  const documents = [];
+
+  for (const path of files) {
+    const label = relative(process.cwd(), path) || path;
+    let text;
+
+    try {
+      text = await readFile(path, "utf8");
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(`Unable to read ${label}: ${reason}`, { cause: error });
+    }
+
+    documents.push(analyzeCorpus(label, text));
+  }
+
+  const result = aggregateCorpusAnalyses(documents);
+
+  if (!jsonPath) {
+    process.stdout.write(markdownReport(result));
+  }
 
   if (jsonPath) {
+    await mkdir(dirname(jsonPath), { recursive: true });
     await writeFile(jsonPath, `${JSON.stringify(result, null, 2)}\n`, "utf8");
     process.stderr.write(`JSON report written to ${jsonPath}\n`);
   }

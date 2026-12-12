@@ -14,15 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version-file: .node-version
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Generate collision report
-        run: npm run analyze:collisions -- ./corpus --json collision-report.json
+        run: pnpm analyze:collisions -- ./corpus --json collision-report.json
 
       - name: Upload collision report
         uses: actions/upload-artifact@v4

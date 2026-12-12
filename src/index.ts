@@ -1,4 +1,8 @@
-export { analyzeCorpus, analyzeCorpusCollection } from "./collision-analysis.js";
+export {
+  aggregateCorpusAnalyses,
+  analyzeCorpus,
+  analyzeCorpusCollection,
+} from "./collision-analysis.js";
 export type {
   CorpusAnalysis,
   CorpusCollectionAnalysis,

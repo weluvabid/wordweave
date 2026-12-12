@@ -35,7 +35,14 @@ export interface CorpusCollectionAnalysis {
 }
 
 function countTokens(text: string): number {
-  return [...text.matchAll(TOKEN_PATTERN)].length;
+  let count = 0;
+  TOKEN_PATTERN.lastIndex = 0;
+
+  while (TOKEN_PATTERN.exec(text) !== null) {
+    count += 1;
+  }
+
+  return count;
 }
 
 function collisionCounts(collisions: readonly CodewordCollision[]): SourceCollisionCount[] {
@@ -84,14 +91,13 @@ export function analyzeCorpus(label: string, text: string): CorpusAnalysis {
   });
 }
 
-export function analyzeCorpusCollection(
-  documents: readonly CorpusDocument[],
+export function aggregateCorpusAnalyses(
+  analyses: readonly CorpusAnalysis[],
 ): CorpusCollectionAnalysis {
-  if (!Array.isArray(documents)) {
-    throw new TypeError("Corpus documents must be an array");
+  if (!Array.isArray(analyses as unknown)) {
+    throw new TypeError("Corpus analyses must be an array");
   }
 
-  const analyses = documents.map(({ label, text }: CorpusDocument) => analyzeCorpus(label, text));
   const sourceTotals = new Map<string, SourceCollisionCount>();
 
   for (const analysis of analyses) {
@@ -129,6 +135,18 @@ export function analyzeCorpusCollection(
         (left, right) => right.count - left.count || left.source.localeCompare(right.source),
       ),
     ),
-    documents: Object.freeze(analyses),
+    documents: Object.freeze([...analyses]),
   });
+}
+
+export function analyzeCorpusCollection(
+  documents: readonly CorpusDocument[],
+): CorpusCollectionAnalysis {
+  if (!Array.isArray(documents as unknown)) {
+    throw new TypeError("Corpus documents must be an array");
+  }
+
+  return aggregateCorpusAnalyses(
+    documents.map(({ label, text }: CorpusDocument) => analyzeCorpus(label, text)),
+  );
 }

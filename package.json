@@ -6,10 +6,10 @@
   "description": "An experiment in using ordinary words as a reversible text transport alphabet.",
   "engines": {
     "node": ">=22.0.0",
-    "npm": ">=10.0.0"
+    "pnpm": ">=12.0.0"
   },
   "scripts": {
-    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\"",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,8 +18,9 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "analyze:collisions": "npm run build && node scripts/analyze-collisions.mjs"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "analyze:collisions": "pnpm build && node scripts/analyze-collisions.mjs",
+    "format:report": "node scripts/format-report.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.0",
@@ -42,5 +43,6 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "packageManager": "pnpm@12.0.0"
 }

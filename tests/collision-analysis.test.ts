@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { analyzeCorpus, analyzeCorpusCollection } from "../src/collision-analysis.js";
+import {
+  aggregateCorpusAnalyses,
+  analyzeCorpus,
+  analyzeCorpusCollection,
+} from "../src/collision-analysis.js";
 import { VOCABULARY } from "../src/vocabulary.js";
 
 describe("corpus collision analysis", () => {
@@ -26,6 +30,25 @@ describe("corpus collision analysis", () => {
     const result = analyzeCorpus("fixture", `x${first.codeword} y-${first.codeword}z`);
 
     expect(result.collisionCount).toBe(0);
+  });
+
+  it("aggregates precomputed analyses identically to collection analysis", () => {
+    const documents = [
+      { label: "first", text: first.codeword },
+      { label: "second", text: "ordinary words only" },
+    ];
+    const analyses = documents.map(({ label, text }) => analyzeCorpus(label, text));
+
+    expect(aggregateCorpusAnalyses(analyses)).toEqual(analyzeCorpusCollection(documents));
+    expect(() => aggregateCorpusAnalyses(null as never)).toThrow(TypeError);
+  });
+
+  it("counts tokens consistently across repeated calls", () => {
+    const text = "alpha beta gamma delta";
+
+    expect(analyzeCorpus("first", text).tokenCount).toBe(4);
+    expect(analyzeCorpus("second", text).tokenCount).toBe(4);
+    expect(analyzeCorpus("third", text).tokenCount).toBe(4);
   });
 
   it("returns zero rates for empty or collision-free corpora", () => {

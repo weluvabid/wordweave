@@ -35,19 +35,26 @@ This is a comparison of the combinatorial design space. The actual vocabulary is
 
 Carefully choosing the words is only part of the work; I also wanted to see how the reserved phrases behaved against real text. The repository includes a corpus scanner that checks documents independently, so a phrase cannot form across file boundaries.
 
-The current checked-in corpus contains **135 documents and 643,164 tokens** across three collections:
+The current checked-in corpus contains **136 documents and 1,598,295 tokens** across three collections:
 
 - **Technical documentation:** 57 documents, 304,581 tokens.
 - **Literature:** 4 documents, 334,147 tokens.
-- **Conversations:** 74 documents, 4,436 tokens, including Ubuntu troubleshooting conversations and daily-conversation samples.
+- **Conversations:** 75 documents, 959,567 tokens, including Ubuntu troubleshooting conversations and the daily-conversation CSV.
 
 The current analysis detected **zero reserved-phrase collisions** across this corpus. That's a great result for the vocabulary I've built and the material I've tested.
 
 ```sh
-npm install
-npm run check
-npm run analyze:collisions -- ./corpus
-npm run analyze:collisions -- ./corpus --json ./collision-report.json
+pnpm install
+pnpm check
+pnpm analyze:collisions -- ./corpus --json ./reports/collisions.json
+pnpm format:report
+```
+
+The JSON report can also be rendered as a compact terminal summary. By default, the formatter reads `reports/collisions.json`; pass another report path when needed:
+
+```sh
+pnpm format:report ./collision-report.json
+pnpm format:report ./collision-report.json --top 10 --full-paths
 ```
 
 ## Library API
@@ -66,10 +73,10 @@ The vocabulary is versioned. Encoded data should carry or otherwise agree on `VO
 
 ## Development
 
-Requires Node.js 22 or newer and npm 10 or newer.
+Requires Node.js 22 or newer and pnpm 12.
 
 ```sh
-npm run check
+pnpm check
 ```
 
 This runs formatting checks, ESLint, TypeScript, tests, and a production build.
