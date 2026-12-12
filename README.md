@@ -1,18 +1,14 @@
 # WordWeave
 
-Ever tried to say something in a game chat, only for the filter to turn it into a row of `#####`? WordWeave started with that familiar frustration: the idea of communicating on a restrictive platform such as Roblox when the words you want to send don't make it through directly.
+WordWeave explores a simple text-transformation idea: represent selected terms as ordinary-looking phrases while preserving punctuation, whitespace, and letter casing.
 
-The first thought was simple: instead of sending a restricted term as-is, what if it could be represented by an ordinary-looking phrase? Not a string of symbols, not a spelling full of inserted characters, but something that looks like it belongs in a normal conversation.
-
-That's what WordWeave explores. It is an experimental, deterministic text codec that maps a fixed set of source terms to reserved four-word phrases while preserving punctuation, whitespace, and letter casing. Someone using the same vocabulary can decode the result. It is not encryption: the vocabulary is public and the mapping is reversible.
+It is an experimental, deterministic text codec that maps a fixed set of source terms to reserved four-word phrases. Someone using the same vocabulary can decode the result. It is not encryption: the vocabulary is public and the mapping is reversible.
 
 ## Why ordinary words?
 
-There are plenty of conventional ways to alter text. A message could replace characters with symbols, insert separators between letters, use unusual character combinations, or introduce custom delimiters and escape sequences. These approaches can work, but they also introduce visible patterns and extra parsing rules. Symbols and deliberately distorted spellings may resemble familiar obfuscation patterns to a filter; inserted characters and delimiters can also be affected by normalization or message processing.
+WordWeave uses readable phrases rather than symbol substitutions, inserted characters, or custom delimiters. Each codeword is assembled from four position-specific word lists, giving the encoded representation a consistent structure while keeping it readable.
 
-WordWeave takes a different approach: make the encoded representation look like ordinary language. Its reserved phrases are made from carefully selected words, not arbitrary combinations. The vocabulary is constructed with entropy in mind, aiming to make accidental appearances in everyday writing exceptionally unlikely while keeping the output readable as a phrase.
-
-That choice is particularly relevant to the original game-chat idea. In practical use on a restrictive platform, ordinary-looking phrases have a better chance of blending into the surrounding conversation than conspicuous symbol-heavy substitutions. WordWeave has also been tried directly in a platform environment over a considerable period without encountering a block.
+Because those phrases use ordinary language, the same phrase can occur naturally in unrelated text. The corpus scanner measures that ambiguity across technical documentation, literature, and conversations, and identifies the exact locations where a decoder would interpret ordinary text as encoded content.
 
 ## The mathematics behind four words
 
