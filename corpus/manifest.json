@@ -891,6 +891,17 @@
       "sha256": "5c95639ec74b04f305415ad060bd043998291dc5e6ce3862c124b0c471ab573b"
     },
     {
+      "id": "simple-daily-convos",
+      "category": "conversations",
+      "title": "Daily conversations",
+      "path": "conversations/simple-daily-convos.csv",
+      "license": "N/A",
+      "attribution": "N/A",
+      "tokenCount": 955131,
+      "characterCount": 4667618,
+      "sha256": "e2dbeaf268d85db0bfe530104442c90b3dd030c30c2abe5bd70a5a36dabc84d9"
+    },
+    {
       "id": "gutenberg-11",
       "category": "literature",
       "title": "Alice's Adventures in Wonderland",

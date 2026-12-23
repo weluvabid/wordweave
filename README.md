@@ -2,7 +2,7 @@
 
 WordWeave explores a simple text-transformation idea: represent selected terms as ordinary-looking phrases while preserving punctuation, whitespace, and letter casing.
 
-It is an experimental, deterministic text codec that maps a fixed set of source terms to reserved four-word phrases. Someone using the same vocabulary can decode the result. It is not encryption: the vocabulary is public and the mapping is reversible.
+It is an experimental, deterministic text codec that maps a fixed set of source terms to reserved four-word phrases. Someone using the same vocabulary can decode the result. It is not encryption: the vocabulary is public, and the mapping is reversible.
 
 ## Why ordinary words?
 
@@ -29,11 +29,11 @@ Why four words instead of three? The comparison makes the trade-off clear:
 
 That fourth position expands the available phrase space by **64 times**. With 64 source terms mapped to 64 reserved phrases, a simplified uniform-choice model gives a reserved-phrase match rate of 64 / 64^3 (1 in 4,096) for three-word phrases, compared with 64 / 64^4 (1 in 262,144) for four-word phrases. In that model, four words provide 64 times more room around the same number of reserved phrases.
 
-This is a comparison of the combinatorial design space. The actual vocabulary is selected with entropy and natural-language appearance in mind, and the corpus scanner gives us a practical way to test how those phrases behave in real text.
+Compares the combinatorial design space across the architecture's dimensions. The 16,777,216 combinations are available in the four-word format; the current vocabulary maps 64 source terms to 64 reserved phrases. The corpus scanner measures how often those phrases occur in natural text.
 
 ## Collision analysis
 
-Carefully choosing the words is only part of the work; I also wanted to see how the reserved phrases behaved against real text. The repository includes a corpus scanner that checks documents independently, so a phrase cannot form across file boundaries.
+The corpus scanner checks each document independently, so reserved phrases cannot form across file boundaries.
 
 The current checked-in corpus contains **136 documents and 1,598,295 tokens** across three collections:
 
@@ -41,7 +41,7 @@ The current checked-in corpus contains **136 documents and 1,598,295 tokens** ac
 - **Literature:** 4 documents, 334,147 tokens.
 - **Conversations:** 75 documents, 959,567 tokens, including Ubuntu troubleshooting conversations and the daily-conversation CSV.
 
-The current analysis detected **zero reserved-phrase collisions** across this corpus. That's a great result for the vocabulary I've built and the material I've tested.
+The current analysis detected **zero reserved-phrase collisions** across this corpus.
 
 ```sh
 pnpm install
